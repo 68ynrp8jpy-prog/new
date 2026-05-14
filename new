@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sillara Shop Pro - Global Directory</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --bg: #0a0a1a;
+            --surface: rgba(255, 255, 255, 0.05);
+        }
+        * { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: #fff; overflow-x: hidden; min-height: 100vh; }
+        .glass { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); transition: 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(99,102,241,0.3); }
+        .input-style { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; color: #fff; width: 100%; outline: none; }
+        .input-style:focus { border-color: var(--primary); background: rgba(255,255,255,0.12); }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .shop-card { transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .shop-card:hover { transform: scale(1.02); background: rgba(255,255,255,0.08); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        .tab-active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
+        #map-container iframe { width: 100%; height: 300px; border-radius: 20px; border: 2px solid var(--primary); }
+    </style>
+</head>
+<body class="h-full">
+    <div id="toast-portal"></div>
+
+    <!-- NAVIGATION -->
+    <nav class="sticky top-0 z-50 glass px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 btn-primary rounded-xl flex items-center justify-center shadow-lg">
+                <i data-lucide="shopping-cart" class="text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">SILLARA <span class="text-indigo-400">SHOP</span></h1>
+                <p class="text-[10px] text-white/50 uppercase tracking-widest">Premium Directory</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="openAI()" class="glass p-2 rounded-lg hover:bg-white/10 transition"><i data-lucide="bot"></i></button>
+            <div id="auth-section">
+                <button onclick="showView('login')" class="btn-primary px-5 py-2 rounded-xl text-sm font-bold">Login</button>
+            </div>
+            <div id="user-section" class="hidden flex items-center gap-3">
+                <button onclick="showView('myshop')" class="glass px-4 py-2 rounded-xl text-sm font-medium">My Dashboard</button>
+                <button onclick="logout()" class="text-red-400 p-2"><i data-lucide="log-out"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN WRAPPER -->
+    <main class="max-w-7xl mx-auto p-4 lg:p-8">
+        
+        <!-- TABS -->
+        <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2" id="main-tabs">
+            <button onclick="switchTab('home')" data-tab="home" class="tab-btn tab-active px-6 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap">🏠 Discovery</button>
+            <button onclick="switchTab('near')" data-tab="near" class="tab-btn glass px-6 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap">📍 Nearby Shops</button>
+            <button onclick="switchTab('register')" data-tab="register" class="tab-btn glass px-6 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap">✨ Register Business</button>
+        </div>
+
+        <!-- VIEWS -->
+        <div id="view-container">
+            
+            <!-- HOME VIEW -->
+            <div id="view-home" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <section class="glass rounded-[2rem] p-8 mb-8 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-600/10 blur-[100px]"></div>
+                            <h2 class="text-3xl font-black mb-4">Find the Best Deals <br><span class="text-indigo-400">In Sri Lanka</span></h2>
+                            <p class="text-white/60 mb-6 max-w-md">Browse thousands of verified local shops. From groceries to hardware, we bring the market to your fingertips.</p>
+                            <div class="flex flex-wrap gap-4">
+                                <div class="glass px-4 py-2 rounded-full text-xs font-bold border-indigo-500/30">🔥 500+ New Shops</div>
+                                <div class="glass px-4 py-2 rounded-full text-xs font-bold border-emerald-500/30">✅ Verified Owners</div>
+                            </div>
+                        </section>
+
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold">Featured Categories</h3>
+                            <button class="text-indigo-400 text-sm font-semibold">View All</button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+                            <div onclick="filterShops('grocery')" class="glass p-6 rounded-3xl text-center cursor-pointer hover:border-indigo-500 transition group">
+                                <div class="text-4xl mb-3 group-hover:scale-110 transition">🏪</div>
+                                <p class="font-bold text-sm">Grocery</p>
+                            </div>
+                            <div onclick="filterShops('vegetables')" class="glass p-6 rounded-3xl text-center cursor-pointer hover:border-indigo-500 transition group">
+                                <div class="text-4xl mb-3 group-hover:scale-110 transition">🥬</div>
+                                <p class="font-bold text-sm">Fresh Veg</p>
+                            </div>
+                            <div onclick="filterShops('electronics')" class="glass p-6 rounded-3xl text-center cursor-pointer hover:border-indigo-500 transition group">
+                                <div class="text-4xl mb-3 group-hover:scale-110 transition">📱</div>
+                                <p class="font-bold text-sm">Tech</p>
+                            </div>
+                            <div onclick="filterShops('hardware')" class="glass p-6 rounded-3xl text-center cursor-pointer hover:border-indigo-500 transition group">
+                                <div class="text-4xl mb-3 group-hover:scale-110 transition">🔧</div>
+                                <p class="font-bold text-sm">Tools</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold mb-6">Explore Marketplace</h3>
+                        <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass rounded-3xl p-6">
+                            <h4 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="trending-up" class="text-indigo-400"></i> Trending Areas</h4>
+                            <div class="space-y-3" id="trending-cities"></div>
+                        </div>
+                        <div class="btn-primary rounded-3xl p-6 text-white">
+                            <h4 class="font-black text-xl mb-2">Grow Your Business</h4>
+                            <p class="text-sm text-white/80 mb-4">Register your shop today and reach thousands of customers nearby.</p>
+                            <button onclick="switchTab('register')" class="w-full bg-white text-indigo-600 font-bold py-3 rounded-xl">Get Started</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REGISTER VIEW -->
+            <div id="view-register" class="hidden fade-in max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-black mb-2">Register Your <span class="text-indigo-400">Business</span></h2>
+                    <p class="text-white/50 text-lg">It only takes 2 minutes to get online.</p>
+                </div>
+
+                <form id="reg-form" onsubmit="handleRegistration(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass rounded-3xl p-8 space-y-4">
+                            <h3 class="font-bold text-indigo-400 uppercase text-xs tracking-widest mb-4">Owner Information</h3>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Full Name</label>
+                                <input type="text" id="reg-owner" class="input-style" placeholder="John Doe" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Email Address</label>
+                                <input type="email" id="reg-email" class="input-style" placeholder="john@example.com" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Create Password</label>
+                                <input type="password" id="reg-pass" class="input-style" placeholder="••••••••" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Phone Number</label>
+                                <input type="tel" id="reg-phone" class="input-style" placeholder="+94 7X XXX XXXX" required>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-3xl p-8 space-y-4">
+                            <h3 class="font-bold text-indigo-400 uppercase text-xs tracking-widest mb-4">Shop Information</h3>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Shop Name</label>
+                                <input type="text" id="reg-shop-name" class="input-style" placeholder="My Amazing Shop" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-white/40 ml-2 mb-1 block">Business Category</label>
+                                <select id="reg-category" class="input-style">
+                                    <option value="grocery">Grocery (Sillara)</option>
+                                    <option value="vegetables">Vegetables & Fruits</option>
+                                    <option value="electronics">Electronics & Mobile</option>
+                                    <option value="hardware">Hardware & Tools</option>
+                                    <option value="pharmacy">Pharmacy</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-white/40 ml-2 mb-1 block">District</label>
+                                    <select id="reg-district" onchange="updateVillages('reg')" class="input-style"></select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-white/40 ml-2 mb-1 block">City / Village</label>
+                                    <select id="reg-city" class="input-style"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-3xl p-8">
+                        <h3 class="font-bold text-indigo-400 uppercase text-xs tracking-widest mb-6">Precise Location (Google Maps)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-4">
+                                <p class="text-sm text-white/60">Find your shop on Google Maps, right-click, and copy the coordinates (Latitude and Longitude).</p>
+                                <div class="flex gap-4">
+                                    <div class="flex-1">
+                                        <label class="text-xs text-white/40 block mb-1">Latitude</label>
+                                        <input type="text" id="reg-lat" class="input-style" placeholder="6.9271">
+                                    </div>
+                                    <div class="flex-1">
+                                        <label class="text-xs text-white/40 block mb-1">Longitude</label>
+                                        <input type="text" id="reg-lng" class="input-style" placeholder="79.8612">
+                                    </div>
+                                </div>
+                                <button type="button" onclick="openMapHelper()" class="w-full glass py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-indigo-400"></i> Open Google Maps Helper
+                                </button>
+                            </div>
+                            <div id="map-preview" class="h-[200px] bg-white/5 rounded-2xl flex items-center justify-center border-2 border-dashed border-white/10">
+                                <p class="text-white/30 text-xs">Map Preview will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full btn-primary py-5 rounded-3xl font-black text-xl shadow-2xl">🚀 CREATE MY SHOP ONLINE</button>
+                </form>
+            </div>
+
+            <!-- LOGIN VIEW -->
+            <div id="view-login" class="hidden fade-in flex items-center justify-center py-20">
+                <div class="glass p-10 rounded-[2.5rem] w-full max-w-md">
+                    <h2 class="text-3xl font-black text-center mb-8">Welcome <span class="text-indigo-400">Back</span></h2>
+                    <form onsubmit="handleLogin(event)" class="space-y-4">
+                        <input type="email" id="login-email" class="input-style" placeholder="Email Address" required>
+                        <input type="password" id="login-pass" class="input-style" placeholder="Password" required>
+                        <button type="submit" class="w-full btn-primary py-4 rounded-2xl font-bold mt-4">Sign In</button>
+                    </form>
+                    <p class="text-center text-white/40 mt-6 text-sm">New to Sillara Shop? <button onclick="switchTab('register')" class="text-indigo-400 font-bold">Register Now</button></p>
+                </div>
+            </div>
+
+            <!-- NEARBY VIEW -->
+            <div id="view-near" class="hidden fade-in">
+                <div class="glass rounded-3xl p-8 mb-8">
+                    <div class="flex flex-col md:flex-row gap-6 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="text-xs text-white/40 block mb-2 font-bold uppercase">Select Your District</label>
+                            <select id="near-district" onchange="updateVillages('near')" class="input-style"></select>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <label class="text-xs text-white/40 block mb-2 font-bold uppercase">Select Your City</label>
+                            <select id="near-city" class="input-style"></select>
+                        </div>
+                        <button onclick="searchNearby()" class="btn-primary px-10 py-3.5 rounded-xl font-bold w-full md:w-auto">Search Shops</button>
+                    </div>
+                </div>
+                <div id="near-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- MY SHOP VIEW -->
+            <div id="view-myshop" class="hidden fade-in">
+                <div id="myshop-content"></div>
+            </div>
+
+            <!-- SHOP DETAIL VIEW -->
+            <div id="view-detail" class="hidden fade-in">
+                <div id="detail-content"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="glass mt-20 border-t-0 py-12 px-8">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-2">
+                <h3 class="text-2xl font-black mb-4">SILLARA SHOP <span class="text-indigo-400">LK</span></h3>
+                <p class="text-white/50 max-w-sm">The most trusted local business directory in Sri Lanka. Connect with sellers around the corner or across the island.</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm text-white/40">
+                    <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                    <li><a href="#" class="hover:text-white transition">Business Registration</a></li>
+                    <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Support</h4>
+                <div class="flex gap-4">
+                    <button class="glass p-3 rounded-xl hover:bg-indigo-600 transition"><i data-lucide="mail"></i></button>
+                    <button class="glass p-3 rounded-xl hover:bg-indigo-600 transition"><i data-lucide="phone"></i></button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI MODAL -->
+    <div id="ai-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass w-full max-w-lg rounded-[2.5rem] flex flex-col h-[600px] border-indigo-500/30 overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-indigo-600/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center animate-pulse"><i data-lucide="bot"></i></div>
+                    <div>
+                        <h4 class="font-bold">Sillara AI Assistant</h4>
+                        <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Always Online</p>
+                    </div>
+                </div>
+                <button onclick="closeAI()" class="text-white/40 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            <div id="chat-box" class="flex-1 overflow-y-auto p-6 space-y-4 bg-[#0a0a1a]">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600/20 flex items-center justify-center flex-shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                    <div class="glass p-4 rounded-2xl rounded-tl-none text-sm max-w-[80%]">
+                        Hello! I am your AI assistant. I can help you find shops, check prices, or guide you through registration. What's on your mind?
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-white/5 border-t border-white/10">
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" class="input-style border-none" placeholder="Ask me anything...">
+                    <button onclick="sendMessage()" class="btn-primary p-3 rounded-xl"><i data-lucide="send"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIC SYSTEM -->
+    <script>
+        // DATA CONSTANTS
+        const SRI_LANKA_DATA = {
+            "Colombo": ["Colombo 01-15", "Dehiwala", "Mount Lavinia", "Moratuwa", "Maharagama", "Kottawa", "Homagama", "Kaduwela", "Battaramulla", "Malabe", "Nugegoda", "Piliyandala"],
+            "Gampaha": ["Gampaha", "Negombo", "Ja-Ela", "Wattala", "Kelaniya", "Kiribathgoda", "Kadawatha", "Minuwangoda", "Veyangoda", "Ragama"],
+            "Kalutara": ["Kalutara", "Panadura", "Horana", "Matugama", "Aluthgama", "Beruwala", "Ingiriya", "Wadduwa"],
+            "Kandy": ["Kandy City", "Peradeniya", "Gampola", "Katugastota", "Kundasale", "Akurana", "Nawalapitiya", "Watthegama"],
+            "Matale": ["Matale City", "Dambulla", "Sigiriya", "Galewela", "Rattota", "Ukuwela"],
+            "Nuwara Eliya": ["Nuwara Eliya City", "Hatton", "Talawakele", "Ginigathena", "Walapane", "Hanguranketha"],
+            "Galle": ["Galle Fort", "Hikkaduwa", "Ambalangoda", "Elpitiya", "Baddegama", "Bentota", "Karapitiya"],
+            "Matara": ["Matara City", "Weligama", "Akuressa", "Deniyaya", "Dikwella", "Hakmana", "Kamburupitiya"],
+            "Hambantota": ["Hambantota City", "Tangalle", "Tissamaharama", "Beliatta", "Ambalantota", "Suriyawewa"],
+            "Jaffna": ["Jaffna City", "Nallur", "Chavakachcheri", "Point Pedro", "Karainagar", "Kayts"],
+            "Kilinochchi": ["Kilinochchi City", "Pallai", "Pooneryn"],
+            "Mannar": ["Mannar City", "Nanattan", "Madhu"],
+            "Vavuniya": ["Vavuniya City", "Cheddikulam", "Nedunkeni"],
+            "Mullaitivu": ["Mullaitivu City", "Oddusuddan", "Puthukkudiyiruppu"],
+            "Batticaloa": ["Batticaloa City", "Kattankudy", "Eravur", "Valachchenai"],
+            "Ampara": ["Ampara City", "Kalmunai", "Akkaraipattu", "Sainthamaruthu", "Sammanthurai"],
+            "Trincomalee": ["Trincomalee City", "Kantale", "Kinniya", "Muttur"],
+            "Kurunegala": ["Kurunegala City", "Kuliyapitiya", "Narammala", "Pannala", "Mawathagama", "Wariyapola", "Polgahawela"],
+            "Puttalam": ["Puttalam City", "Chilaw", "Marawila", "Wennappuwa", "Dankotuwa", "Anamaduwa"],
+            "Anuradhapura": ["Anuradhapura City", "Kekirawa", "Medawachchiya", "Mihintale", "Thambuttegama", "Eppawala"],
+            "Polonnaruwa": ["Polonnaruwa City", "Kaduruwela", "Hingurakgoda", "Medirigiriya"],
+            "Badulla": ["Badulla City", "Bandarawela", "Haputale", "Ella", "Welimada", "Mahiyanganaya", "Passara"],
+            "Monaragala": ["Monaragala City", "Wellawaya", "Buttala", "Bibile", "Kataragama"],
+            "Ratnapura": ["Ratnapura City", "Embilipitiya", "Balangoda", "Pelmadulla", "Eheliyagoda", "Kuruwita"],
+            "Kegalle": ["Kegalle City", "Mawanella", "Warakapola", "Rambukkana", "Ruwanwella", "Dehiowita"]
+        };
+
+        let db = [];
+        let session = null;
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initDistricts();
+            lucide.createIcons();
+            loadData();
+            checkSession();
+        });
+
+        function initDistricts() {
+            const selects = ['reg-district', 'near-district'];
+            const districtNames = Object.keys(SRI_LANKA_DATA).sort();
+            
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = `<option value="">Select District</option>`;
+                districtNames.forEach(d => {
+                    el.innerHTML += `<option value="${d}">${d}</option>`;
+                });
+            });
+        }
+
+        function updateVillages(prefix) {
+            const district = document.getElementById(`${prefix}-district`).value;
+            const citySelect = document.getElementById(`${prefix}-city`);
+            citySelect.innerHTML = `<option value="">Select City</option>`;
+            
+            if (district && SRI_LANKA_DATA[district]) {
+                SRI_LANKA_DATA[district].sort().forEach(city => {
+                    citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+                });
+            }
+        }
+
+        // VIEW CONTROLLER
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('glass');
+            });
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('tab-active');
+            
+            document.querySelectorAll('#view-container > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+        }
+
+        function showView(v) {
+            document.querySelectorAll('#view-container > div').forEach(div => div.classList.add('hidden'));
+            const target = document.getElementById(`view-${v}`);
+            if (target) target.classList.remove('hidden');
+        }
+
+        // DATA HANDLER
+        async function loadData() {
+            try {
+                const res = await window.dataSdk.init({
+                    onDataChanged: (data) => {
+                        db = data.filter(item => item.type === 'shop');
+                        renderShopGrid(db);
+                        updateStats();
+                    }
+                });
+            } catch (e) {
+                console.error("Data sync failed", e);
+            }
+        }
+
+        // RENDERERS
+        function renderShopGrid(items) {
+            const grid = document.getElementById('shop-grid');
+            if (!grid) return;
+            grid.innerHTML = items.length ? items.map(s => createShopCard(s)).join('') : '<p class="col-span-2 text-white/20 text-center py-20">No shops found matching your criteria.</p>';
+            lucide.createIcons();
+        }
+
+        function createShopCard(s) {
+            const categoryIcons = { grocery: '🏪', vegetables: '🥬', electronics: '📱', hardware: '🔧' };
+            const icon = categoryIcons[s.shop_category] || '🏢';
+            return `
+                <div class="glass p-6 rounded-[2rem] shop-card cursor-pointer border border-white/5" onclick="showShopDetail('${s.__backendId}')">
+                    <div class="flex items-start gap-4">
+                        <div class="text-4xl bg-white/5 w-16 h-16 flex items-center justify-center rounded-2xl shadow-inner">${icon}</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-lg truncate">${s.shop_name}</h4>
+                            <p class="text-xs text-indigo-400 font-bold mb-2 uppercase">${s.shop_category}</p>
+                            <div class="flex items-center gap-1 text-xs text-white/40 mb-3">
+                                <i data-lucide="map-pin" class="w-3 h-3"></i>
+                                <span>${s.city}, ${s.district}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-lg text-[10px] font-black uppercase">Open Now</div>
+                                <div class="bg-white/5 text-white/60 px-3 py-1 rounded-lg text-[10px] font-black">⭐ 4.8</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // CORE ACTIONS
+        async function handleRegistration(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-pulse">PROCESSING...</span>`;
+
+            const payload = {
+                type: 'shop',
+                owner_name: document.getElementById('reg-owner').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-pass').value,
+                phone: document.getElementById('reg-phone').value,
+                shop_name: document.getElementById('reg-shop-name').value,
+                shop_category: document.getElementById('reg-category').value,
+                district: document.getElementById('reg-district').value,
+                city: document.getElementById('reg-city').value,
+                lat: document.getElementById('reg-lat').value,
+                lng: document.getElementById('reg-lng').value,
+                created_at: new Date().toISOString()
+            };
+
+            const result = await window.dataSdk.create(payload);
+            if (result.isOk) {
+                showToast("SUCCESS! Your business is now live.", "success");
+                session = payload;
+                localStorage.setItem('sillara_session', JSON.stringify(payload));
+                updateUIForSession();
+                switchTab('home');
+            } else {
+                showToast("Registration failed. Please try again.", "error");
+            }
+            btn.disabled = false;
+            btn.innerText = "🚀 CREATE MY SHOP ONLINE";
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            
+            const user = db.find(s => s.email === email && s.password === pass);
+            if (user) {
+                session = user;
+                localStorage.setItem('sillara_session', JSON.stringify(user));
+                showToast(`Welcome back, ${user.owner_name}!`, "success");
+                updateUIForSession();
+                switchTab('home');
+            } else {
+                showToast("Invalid credentials.", "error");
+            }
+        }
+
+        function logout() {
+            session = null;
+            localStorage.removeItem('sillara_session');
+            updateUIForSession();
+            showToast("Logged out successfully.");
+            switchTab('home');
+        }
+
+        function checkSession() {
+            const saved = localStorage.getItem('sillara_session');
+            if (saved) {
+                session = JSON.parse(saved);
+                updateUIForSession();
+            }
+        }
+
+        function updateUIForSession() {
+            const authSect = document.getElementById('auth-section');
+            const userSect = document.getElementById('user-section');
+            if (session) {
+                authSect.classList.add('hidden');
+                userSect.classList.remove('hidden');
+            } else {
+                authSect.classList.remove('hidden');
+                userSect.classList.add('hidden');
+            }
+        }
+
+        // NEARBY SEARCH
+        function searchNearby() {
+            const dist = document.getElementById('near-district').value;
+            const city = document.getElementById('near-city').value;
+            
+            let filtered = db;
+            if (dist) filtered = filtered.filter(s => s.district === dist);
+            if (city) filtered = filtered.filter(s => s.city === city);
+            
+            const listEl = document.getElementById('near-list');
+            listEl.innerHTML = filtered.length ? filtered.map(s => createShopCard(s)).join('') : '<div class="col-span-full py-20 text-center opacity-30">No results in this area</div>';
+            lucide.createIcons();
+        }
+
+        // MAPS HELPER
+        function openMapHelper() {
+            window.open('https://www.google.com/maps', '_blank');
+            showToast("Right-click your location on Maps to get coordinates");
+        }
+
+        // SHOP DETAIL VIEW
+        function showShopDetail(id) {
+            const s = db.find(x => x.__backendId === id);
+            if (!s) return;
+            
+            showView('detail');
+            document.getElementById('detail-content').innerHTML = `
+                <button onclick="switchTab('home')" class="mb-6 flex items-center gap-2 text-indigo-400 font-bold"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Discovery</button>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div>
+                        <div class="glass p-10 rounded-[3rem] border-indigo-500/20 mb-8">
+                            <h2 class="text-5xl font-black mb-2">${s.shop_name}</h2>
+                            <p class="text-indigo-400 font-black uppercase tracking-[0.2em] mb-6">${s.shop_category}</p>
+                            <div class="space-y-4 mb-8">
+                                <div class="flex items-center gap-4 text-white/70">
+                                    <div class="w-10 h-10 glass rounded-xl flex items-center justify-center"><i data-lucide="user"></i></div>
+                                    <span>Owner: <strong>${s.owner_name}</strong></span>
+                                </div>
+                                <div class="flex items-center gap-4 text-white/70">
+                                    <div class="w-10 h-10 glass rounded-xl flex items-center justify-center"><i data-lucide="map-pin"></i></div>
+                                    <span>${s.city}, ${s.district}</span>
+                                </div>
+                                <div class="flex items-center gap-4 text-white/70">
+                                    <div class="w-10 h-10 glass rounded-xl flex items-center justify-center"><i data-lucide="phone"></i></div>
+                                    <span>${s.phone}</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <a href="tel:${s.phone}" class="flex-1 btn-primary py-4 rounded-2xl text-center font-bold">Call Now</a>
+                                <button onclick="showToast('Feature coming soon!')" class="flex-1 glass py-4 rounded-2xl font-bold">Message</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-8">
+                        <div class="glass rounded-[3rem] p-4 h-[400px] overflow-hidden border-2 border-indigo-500/20">
+                            <iframe src="https://maps.google.com/maps?q=${s.lat},${s.lng}&z=15&output=embed" class="w-full h-full rounded-[2rem]" frameborder="0"></iframe>
+                        </div>
+                        <div class="glass p-8 rounded-[2rem]">
+                            <h4 class="font-bold mb-4">Customer Reviews</h4>
+                            <div class="py-10 text-center opacity-20 text-sm">No reviews yet for this business.</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // DASHBOARD
+        function renderDashboard() {
+            if (!session) return;
+            const myShops = db.filter(s => s.email === session.email);
+            const content = document.getElementById('myshop-content');
+            
+            content.innerHTML = `
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-black">Manager <span class="text-indigo-400">Dashboard</span></h2>
+                    <button onclick="switchTab('register')" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold">+ Register Another Shop</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${myShops.map(s => `
+                        <div class="glass p-8 rounded-[2.5rem] relative">
+                            <button onclick="deleteShop('${s.__backendId}')" class="absolute top-6 right-6 text-red-500 hover:scale-110 transition"><i data-lucide="trash-2"></i></button>
+                            <h4 class="text-2xl font-bold mb-2">${s.shop_name}</h4>
+                            <p class="text-indigo-400 font-bold text-xs uppercase mb-6">${s.shop_category}</p>
+                            <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="bg-white/5 p-4 rounded-2xl text-center">
+                                    <p class="text-[10px] text-white/40 uppercase font-bold">Views</p>
+                                    <p class="text-xl font-black">1.2k</p>
+                                </div>
+                                <div class="bg-white/5 p-4 rounded-2xl text-center">
+                                    <p class="text-[10px] text-white/40 uppercase font-bold">Leads</p>
+                                    <p class="text-xl font-black">45</p>
+                                </div>
+                                <div class="bg-white/5 p-4 rounded-2xl text-center">
+                                    <p class="text-[10px] text-white/40 uppercase font-bold">Score</p>
+                                    <p class="text-xl font-black">98</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="flex-1 glass py-3 rounded-xl text-xs font-bold">Edit Profile</button>
+                                <button class="flex-1 glass py-3 rounded-xl text-xs font-bold text-emerald-400">Promote</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        async function deleteShop(id) {
+            if (!confirm("Are you sure you want to remove this shop?")) return;
+            const res = await window.dataSdk.delete({ __backendId: id });
+            if (res.isOk) {
+                showToast("Shop removed successfully.");
+                loadData();
+                renderDashboard();
+            }
+        }
+
+        // AI SYSTEM
+        function openAI() { document.getElementById('ai-modal').classList.remove('hidden'); }
+        function closeAI() { document.getElementById('ai-modal').classList.add('hidden'); }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const box = document.getElementById('chat-box');
+            box.innerHTML += `
+                <div class="flex gap-3 justify-end">
+                    <div class="btn-primary p-4 rounded-2xl rounded-tr-none text-sm max-w-[80%]">${msg}</div>
+                </div>
+            `;
+            input.value = '';
+            
+            setTimeout(() => {
+                const reply = getAIResponse(msg.toLowerCase());
+                box.innerHTML += `
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600/20 flex items-center justify-center flex-shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                        <div class="glass p-4 rounded-2xl rounded-tl-none text-sm max-w-[80%]">${reply}</div>
+                    </div>
+                `;
+                box.scrollTop = box.scrollHeight;
+                lucide.createIcons();
+            }, 600);
+        }
+
+        function getAIResponse(m) {
+            if (m.includes('hello') || m.includes('hi')) return "Hello! How can I help you navigate Sillara Shop today?";
+            if (m.includes('register')) return "To register, click the 'Register Business' tab at the top. You'll need your name, email, shop name, and location coordinates.";
+            if (m.includes('colombo')) {
+                const count = db.filter(s => s.district === 'Colombo').length;
+                return `We currently have ${count} shops listed in Colombo. You can find them in the 'Nearby' tab!`;
+            }
+            if (m.includes('how many')) return `There are currently ${db.length} active businesses on our platform.`;
+            return "That's an interesting question! I recommend checking our discovery feed or using the search filters for the best results.";
+        }
+
+        // UTILS
+        function showToast(m, type = "info") {
+            const portal = document.getElementById('toast-portal');
+            const t = document.createElement('div');
+            t.className = `fixed bottom-10 right-10 z-[100] px-8 py-4 rounded-2xl font-bold glass border-l-4 ${type === 'success' ? 'border-emerald-500 text-emerald-400' : 'border-indigo-500 text-indigo-400'} fade-in shadow-2xl`;
+            t.innerText = m;
+            portal.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        function updateStats() {
+            const trending = document.getElementById('trending-cities');
+            if (!trending) return;
+            const districts = [...new Set(db.map(s => s.district))].slice(0, 5);
+            trending.innerHTML = districts.map(d => `
+                <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl">
+                    <span class="text-sm font-medium">${d}</span>
+                    <span class="text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-1 rounded-md font-bold">${db.filter(x => x.district === d).length} SHOPS</span>
+                </div>
+            `).join('') || '<p class="text-white/20 text-xs text-center py-4">No data yet</p>';
+        }
+
+        // HOOK FOR DASHBOARD VIEW
+        const originalSwitchTab = switchTab;
+        switchTab = function(tab) {
+            originalSwitchTab(tab);
+            if (tab === 'myshop') renderDashboard();
+            if (tab === 'home') renderShopGrid(db);
+        }
+    </script>
+</body>
+</html>
